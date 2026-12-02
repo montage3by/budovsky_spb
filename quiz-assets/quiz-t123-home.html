@@ -492,7 +492,9 @@ function thanks(name){
   /* после отправки оставляем только блок с именем и видео и прокручиваем к нему */
   ['bq-form','bq-back3','bq-res-title','bq-sum','bq-res'].forEach(function(id){ $(id).classList.add('bq-hide'); });
   $('bq-ok').classList.remove('bq-hide');
-  var top = $('bq-ok').getBoundingClientRect().top + window.pageYOffset - 90; window.scrollTo({ top:top, behavior:'smooth' });
+  /* Tilda после отправки сама двигает страницу, поэтому прокручиваем к «Спасибо» несколько раз, без анимации */
+  var toOk = function(){ var hdr = window.innerWidth < 980 ? 110 : 130; window.scrollTo(0, $('bq-ok').getBoundingClientRect().top + window.pageYOffset - hdr); };
+  toOk(); setTimeout(toOk, 350); setTimeout(toOk, 900); setTimeout(toOk, 1600);
   $('bq-ok-title').textContent = name ? name + ', спасибо!' : 'Спасибо!';
   var v = $('bq-video');
   if (!CFG.rutube && !CFG.videoPoster && !CFG.mp4){ v.classList.add('bq-hide'); return; }
