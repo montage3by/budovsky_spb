@@ -529,6 +529,6 @@ $('bq-form').addEventListener('submit', function(e){
   root.setAttribute('data-last', JSON.stringify(p));
   thanks(name);
 });
-if (CFG.tildaForm){ var hid = document.querySelector(CFG.tildaForm); if (hid) hid.style.display = 'none'; }
+if (CFG.tildaForm){ var hs = document.createElement('style'); hs.textContent = CFG.tildaForm + '{position:absolute!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}'; document.head.appendChild(hs); }
 })();
 </script>
