@@ -116,7 +116,7 @@
 .bq-play:after{content:"";position:absolute;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent var(--bq-ink);margin-left:5px}
 .bq-warn{margin-top:28px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#9aa2b4;text-align:center}
 .bq-hide{display:none!important}
-html.bq-sent .t-form-success-popup{display:none!important}
+html.bq-sent .t-form-success-popup,html.bq-sent #tildaformsuccesspopup,html.bq-sent #tildaformsuccesspopup-new{display:none!important}
 @media (max-width:980px){.bq-grid{grid-template-columns:1fr}.bq-chart{max-width:400px}}
 @media (max-width:640px){
 #budovsky-quiz{padding:108px 16px 48px}
@@ -493,7 +493,7 @@ function thanks(name){
   ['bq-form','bq-back3','bq-res-title','bq-sum','bq-res'].forEach(function(id){ $(id).classList.add('bq-hide'); });
   $('bq-ok').classList.remove('bq-hide');
   /* Tilda после отправки сама двигает страницу, поэтому прокручиваем к «Спасибо» несколько раз, без анимации */
-  var toOk = function(){ var hdr = window.innerWidth < 980 ? 110 : 130; window.scrollTo(0, $('bq-ok').getBoundingClientRect().top + window.pageYOffset - hdr); };
+  var toOk = function(){ if (document.body.classList.contains('t-body_scroll-locked')){ document.body.classList.remove('t-body_scroll-locked'); document.body.style.top = ''; } var hdr = window.innerWidth < 980 ? 110 : 130; window.scrollTo(0, $('bq-ok').getBoundingClientRect().top + window.pageYOffset - hdr); };
   toOk(); setTimeout(toOk, 350); setTimeout(toOk, 900); setTimeout(toOk, 1600);
   $('bq-ok-title').textContent = name ? name + ', спасибо!' : 'Спасибо!';
   var v = $('bq-video');
@@ -527,7 +527,9 @@ $('bq-form').addEventListener('submit', function(e){
     sb.disabled = true; sb.textContent = 'Отправляем…';
     document.documentElement.classList.add('bq-sent');
     /* благодарность показываем только после настоящей отправки: Tilda может сначала попросить пройти капчу */
-    var ok = function(){ if (done) return; done = true; thanks(name); };
+    /* Tilda после успеха открывает своё окно «Спасибо» и блокирует прокрутку страницы: закрываем его штатно */
+    var closeTilda = function(){ try { if (window.tildaForm && typeof window.tildaForm.handleClosePopup === 'function') window.tildaForm.handleClosePopup(); } catch(e){} document.body.classList.remove('t-body_success-popup-showed'); };
+    var ok = function(){ if (done) return; done = true; setTimeout(function(){ closeTilda(); thanks(name); }, 150); setTimeout(closeTilda, 700); };
     form.addEventListener('tildaform:aftersuccess', ok);
     var fail = function(){
       if (done) return; done = true; clearInterval(timer);
