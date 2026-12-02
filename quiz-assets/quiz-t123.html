@@ -508,6 +508,8 @@ $('bq-form').addEventListener('submit', function(e){
   var err = $('bq-err'), d = digits(ph.value); err.textContent = '';
   var nm = $('bq-name');
   if (!nm.value.trim()){ nm.classList.add('is-err'); err.textContent = 'Укажите, как к вам обращаться'; nm.focus(); return; }
+  /* форма Tilda принимает в поле «Имя» только буквы, пробел, дефис и точку: цифры и символы она отклоняет */
+  if (/[^A-Za-zА-Яа-яЁё\s.\-']/.test(nm.value.trim())){ nm.classList.add('is-err'); err.textContent = 'Имя без цифр и символов, только буквы'; nm.focus(); return; }
   var noPhone = d.length <= 1 && !CFG.phoneRequired;
   if (!noPhone && d.length !== 11){ ph.classList.add('is-err'); err.textContent = 'Проверьте номер телефона'; ph.focus(); return; }
   if (!noPhone && !$('bq-agree').checked){ err.textContent = 'Отметьте согласие на обработку персональных данных'; return; }
@@ -525,6 +527,15 @@ $('bq-form').addEventListener('submit', function(e){
     /* благодарность показываем только после настоящей отправки: Tilda может сначала попросить пройти капчу */
     var ok = function(){ if (done) return; done = true; thanks(name); };
     form.addEventListener('tildaform:aftersuccess', ok);
+    var fail = function(){
+      if (done) return; done = true; clearInterval(timer);
+      var msg = Array.prototype.map.call(form.querySelectorAll('.js-errorbox-all .t-form__errorbox-text, .t-input-error'), function(x){ return x.textContent.trim(); }).filter(Boolean)[0];
+      sb.disabled = false; sb.textContent = 'Записаться на консультацию';
+      err.textContent = (msg ? msg + '. ' : 'Заявка не отправилась. ') + 'Исправьте и попробуйте ещё раз или позвоните +7 (812) 602-37-74';
+      /* Tilda прокручивает к своей скрытой форме вверху страницы: возвращаем человека к кнопке */
+      setTimeout(function(){ sb.scrollIntoView({ block:'center' }); }, 50);
+    };
+    form.addEventListener('tildaform:aftererror', fail);
     if (window.jQuery) window.jQuery(form).one('tildaform:aftersuccess', ok);
     var timer = setInterval(function(){
       if (done){ clearInterval(timer); return; }
