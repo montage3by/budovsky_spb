@@ -227,15 +227,15 @@ var CFG = {
   videoPoster: 'https://static.tildacdn.com/tila3163-3730-4233-a638-633963616564/video-poster-720x128.jpg',
   mp4: '',  /* запасной вариант: прямая ссылка на mp4 */
   /* id блока обычной формы Tilda на этой странице, например '#rec1234567890' */
-  tildaForm: '',
+  tildaForm: '#rec6447968001',
   /* имена переменных полей в этой форме Tilda */
-  fields: { name:'Name', phone:'Phone', teeth:'Зубы', symptoms:'Беспокоит', bite:'Прикус', services:'Показали', contact:'Связаться' },
+  /* поля скрытой формы: имя, телефон и одно поле, куда собираем все ответы квиза */
+  fields: { name:'Name', phone:'Phone', comment:'Comments' },
   /* номер счётчика Метрики; если пусто, берётся счётчик Tilda */
   metrika: '',
   /* ТЕСТ: пусто, чтобы не открывался поп-ап клиники и заявки не уходили. Для главной вернуть '#popup:stepform' или задать tildaForm */
   fallbackPopup: '',
-  /* ВРЕМЕННО для теста: false — можно отправить без телефона. Перед запуском поставить true */
-  phoneRequired: false
+  phoneRequired: true
 };
 
 var root = document.getElementById('budovsky-quiz');
@@ -516,7 +516,7 @@ $('bq-form').addEventListener('submit', function(e){
   var form = rec && (rec.tagName === 'FORM' ? rec : rec.querySelector('form'));
   if (form){
     setVal(form, CFG.fields.name, name); setVal(form, CFG.fields.phone, noPhone ? 'не указан' : fmt(d));
-    ['teeth','symptoms','bite','services','contact'].forEach(function(k){ setVal(form, CFG.fields[k], p[k]); });
+    setVal(form, CFG.fields.comment, 'КВИЗ «зуб + симптом»\nЗубы: ' + p.teeth + '\nБеспокоит: ' + p.symptoms + '\nПрикус: ' + p.bite + '\nПоказали: ' + p.services + '\nСвязаться: ' + p.contact);
     var btn = form.querySelector('.t-submit, [type="submit"]');
     $('bq-send').disabled = true; $('bq-send').textContent = 'Отправляем…';
     if (btn) btn.click(); else if (form.requestSubmit) form.requestSubmit(); else form.submit();
